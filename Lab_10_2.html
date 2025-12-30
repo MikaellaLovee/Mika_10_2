@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Форма с валидацией и приветствием</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        :root {
+            --blue-light: #3498db;
+            --blue-dark: #2980b9;
+            --red: #e74c3c;
+            --black: #2c3e50;
+            --white: #ecf0f1;
+            --gray: #bdc3c7;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--black) 0%, #1a2530 100%);
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding: 1rem;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, var(--blue-light), var(--white));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-container, .greeting-container {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-title, .greeting-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            color: var(--blue-light);
+            font-size: 1.8rem;
+        }
+        
+        .form-title i, .greeting-title i {
+            font-size: 1.8rem;
+        }
+        
+        .form-group {
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: var(--white);
+            font-size: 1.1rem;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--white);
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--blue-light);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 1.3rem;
+        }
+        
+        .error {
+            border-color: var(--red) !important;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2) !important;
+        }
+        
+        .error-message {
+            color: var(--red);
+            font-size: 1rem;
+            margin-top: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .error-message.show {
+            opacity: 1;
+        }
+        
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(90deg, var(--blue-light), var(--blue-dark));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(90deg, var(--blue-dark), var(--blue-light));
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn i {
+            font-size: 1.3rem;
+        }
+        
+        .form-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .greeting-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+        
+        .greeting-text {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--white);
+            opacity: 0.7;
+            line-height: 1.4;
+        }
+        
+        .greeting-text.highlight {
+            color: var(--blue-light);
+            opacity: 1;
+            text-shadow: 0 0 15px rgba(52, 152, 219, 0.6);
+        }
+        
+        .form-hint {
+            margin-top: auto;
+            padding: 1.2rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            font-size: 1rem;
+            color: var(--gray);
+            border-left: 4px solid var(--blue-light);
+            line-height: 1.6;
+        }
+        
+        .form-hint i {
+            margin-right: 0.75rem;
+            color: var(--blue-light);
+        }
+        
+        .instructions {
+            margin-top: auto;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.8rem;
+        }
+        
+        .instructions h3 {
+            color: var(--blue-light);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.3rem;
+        }
+        
+        .instructions ul {
+            padding-left: 1.8rem;
+            line-height: 1.8;
+        }
+        
+        .instructions li {
+            margin-bottom: 0.75rem;
+            font-size: 1.05rem;
+        }
+        
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            color: var(--gray);
+            font-size: 0.95rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 1200px;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Форма с валидацией поля "Имя"</h1>
+        </header>
+        
+        <div class="main-content">
+            <div class="form-container">
+                <h2 class="form-title"><i class="fas fa-user-edit"></i> Форма ввода данных</h2>
+                
+                <div class="form-content">
+                    <form id="userForm">
+                        <div class="form-group">
+                            <label for="name">Имя</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-user input-icon"></i>
+                                <input type="text" id="name" name="name" placeholder="Введите ваше имя">
+                            </div>
+                            <div class="error-message" id="nameError">
+                                <i class="fas fa-exclamation-circle"></i> Поле "Имя" не должно быть пустым
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">Пароль</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-lock input-icon"></i>
+                                <input type="password" id="password" name="password" placeholder="Введите ваш пароль">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn" id="submitBtn">
+                            <i class="fas fa-paper-plane"></i> Отправить
+                        </button>
+                    </form>
+                    
+                    <div class="form-hint">
+                        <i class="fas fa-lightbulb"></i> Подсказка: попробуйте оставить поле "Имя" пустым и перейти в поле "Пароль" — вы увидите сообщение об ошибке.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="greeting-container">
+                <h2 class="greeting-title"><i class="fas fa-comment-alt"></i> Приветствие</h2>
+                
+                <div class="greeting-content" id="greetingContent">
+                    <div class="greeting-text" id="greetingText">
+                        Здесь появится ваше приветствие
+                    </div>
+                </div>
+                
+        
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2025 Николаева Наталья Александровна. Все права защищены.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Получаем элементы DOM
+            const nameInput = document.getElementById('name');
+            const nameError = document.getElementById('nameError');
+            const userForm = document.getElementById('userForm');
+            const greetingText = document.getElementById('greetingText');
+            const greetingContent = document.getElementById('greetingContent');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            // Обработчик события blur для поля "Имя"
+            nameInput.addEventListener('blur', function() {
+                if (nameInput.value.trim() === '') {
+                    // Поле пустое - добавляем класс ошибки
+                    nameInput.classList.add('error');
+                    nameError.classList.add('show');
+                } else {
+                    // Поле заполнено - убираем ошибку
+                    nameInput.classList.remove('error');
+                    nameError.classList.remove('show');
+                }
+            });
+            
+            // Обработчик события focus для поля "Имя" (убираем ошибку при фокусе)
+            nameInput.addEventListener('focus', function() {
+                nameError.classList.remove('show');
+                nameInput.classList.remove('error');
+            });
+            
+            // Обработчик события submit для формы
+            userForm.addEventListener('submit', function(event) {
+                // Предотвращаем перезагрузку страницы
+                event.preventDefault();
+                
+                // Получаем значение имени
+                const userName = nameInput.value.trim();
+                
+                // Проверяем, не пустое ли имя
+                if (userName === '') {
+                    // Если пустое, показываем ошибку и подсвечиваем поле
+                    nameInput.classList.add('error');
+                    nameError.classList.add('show');
+                    
+                    // Добавляем анимацию "тряски" для поля
+                    nameInput.style.animation = 'shake 0.5s';
+                    setTimeout(() => {
+                        nameInput.style.animation = '';
+                    }, 500);
+                    
+                    // Очищаем приветствие
+                    greetingText.textContent = 'Пожалуйста, введите ваше имя';
+                    greetingText.classList.remove('highlight');
+                    greetingContent.style.background = 'rgba(231, 76, 60, 0.1)';
+                    
+                    return;
+                }
+                
+                // Если имя введено, убираем ошибку
+                nameInput.classList.remove('error');
+                nameError.classList.remove('show');
+                
+                // Выводим приветствие
+                greetingText.textContent = `Привет, ${userName}!`;
+                greetingText.classList.add('highlight');
+                
+                // Добавляем красивый фон для приветствия
+                greetingContent.style.background = 'linear-gradient(135deg, rgba(52, 152, 219, 0.2) 0%, rgba(41, 128, 185, 0.3) 100%)';
+                
+                // Добавляем анимацию появления приветствия
+                greetingContent.style.transform = 'scale(1.05)';
+                setTimeout(() => {
+                    greetingContent.style.transform = 'scale(1)';
+                }, 300);
+                
+                // Анимация кнопки
+                submitBtn.innerHTML = '<i class="fas fa-check"></i> Отправлено!';
+                submitBtn.style.background = 'linear-gradient(90deg, #2ecc71, #27ae60)';
+                
+                setTimeout(() => {
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Отправить';
+                    submitBtn.style.background = 'linear-gradient(90deg, var(--blue-light), var(--blue-dark))';
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
